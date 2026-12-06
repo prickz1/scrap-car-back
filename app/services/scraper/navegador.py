@@ -5,18 +5,17 @@ MAX_TENTATIVAS = 3
 ESPERA_RETRY = 15000
 
 
-def url_pagina(preco_minimo, pagina: int) -> str:
+def url_pagina(estado: str, preco_minimo, pagina: int) -> str:
+    base = URL_BASE.format(estado=estado)
     if preco_minimo is not None:
-        base = f"{URL_BASE}&ps={int(preco_minimo)}"
-    else:
-        base = URL_BASE
+        base = f"{base}&ps={int(preco_minimo)}"
     if pagina == 1:
         return base
     return f"{base}&o={pagina}"
 
 
-async def extrair_pagina(page, preco_minimo, pagina: int) -> tuple:
-    url = url_pagina(preco_minimo, pagina)
+async def extrair_pagina(page, estado: str, preco_minimo, pagina: int) -> tuple:
+    url = url_pagina(estado, preco_minimo, pagina)
     print(f"\n--- Página {pagina}/{TOTAL_PAGINAS} | {url}")
 
     for tentativa in range(1, MAX_TENTATIVAS + 1):

@@ -74,10 +74,16 @@ make clean-scrap   # remove registros com erro de scraping
 
 > O scraping pode demorar várias horas dependendo do volume.
 
-Se o scraping for interrompido (ex.: bloqueio da OLX), retome a partir do último preço mostrado no log (`Lote N | ps=...`):
+Por padrão raspa Minas Gerais. Para outro estado, passe a sigla em `ESTADO` (o estado fica salvo na coluna `estado` de cada anúncio):
 
 ```bash
-make retomar PRECO=105900
+make scrape ESTADO=sp
+```
+
+Se o scraping for interrompido (ex.: bloqueio da OLX), retome a partir do último preço mostrado no log (`Lote N | estado=.. | ps=...`), com o mesmo estado:
+
+```bash
+make retomar PRECO=105900 ESTADO=sp
 ```
 
 ### 4. Treinar o modelo de ML

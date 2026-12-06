@@ -3,7 +3,7 @@ from app.core.database import AsyncSessionLocal
 from app.models.car import Car
 
 
-async def salvar_anuncios(anuncios):
+async def salvar_anuncios(anuncios, estado: str):
     salvos = 0
     duplicados = 0
 
@@ -13,6 +13,7 @@ async def salvar_anuncios(anuncios):
                 titulo=anuncio["titulo"],
                 preco=anuncio["preco"],
                 cidade=anuncio["cidade"],
+                estado=estado.upper(),
                 quilometragem=anuncio["quilometragem"],
                 loja="OLX",
                 url_anuncio=anuncio["link"],

@@ -1,4 +1,9 @@
-URL_BASE = "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg?sp=2"
+URL_BASE = "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-{estado}?sp=2"
+ESTADO_PADRAO = "mg"
+ESTADOS = {
+    "ac", "al", "am", "ap", "ba", "ce", "df", "es", "go", "ma", "mg", "ms", "mt", "pa",
+    "pb", "pe", "pi", "pr", "rj", "rn", "ro", "rr", "rs", "sc", "se", "sp", "to",
+}
 TOTAL_PAGINAS = 100
 MAX_LOTES = 50
 KM_MAXIMO = 2_000_000
