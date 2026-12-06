@@ -96,6 +96,15 @@ make treinar
 
 Conecta em `localhost:7777`, treina um **GradientBoostingRegressor** com 30.000 árvores e salva os arquivos em `modelos/`.
 
+Filtros aplicados automaticamente na preparação dos dados (`treino/preparar_dados.py`, valem para os dois modelos):
+
+- ignora registros com `marca` nula ou `ERRO` e os ids de `IDS_IGNORAR` (anúncios removidos manualmente);
+- remove `km = 0` em carros até o ano 2024 (`ANO_MAX_KM_ZERO_INVALIDO`) — nesses casos o zero é campo vazio;
+- remove km com padrão falso que se repete em 3+ anúncios (dígito repetido ou sequência, como `1111`, `1234`, `123456`); o `99999` é mantido (`KM_FALSO_PERMITIDOS`);
+- remove outliers de quilometragem (IQR) e de preço dos modelos Gol e Fusca (`MODELOS_OUTLIER_PRECO`);
+- o modelo popular ainda remove outliers de preço por marca;
+- descarta registros com qualquer campo de entrada vazio.
+
 | Modelo | Comando | Tempo | R² | MAE |
 |--------|---------|-------|----|-----|
 | Geral (todas as marcas) | `make treinar` | ~35 min | 0.86 | R$ 8.453 |

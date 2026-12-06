@@ -9,15 +9,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OrdinalEncoder
 
 from database import carregar_dados
+from preparar_dados import (filtrar_outliers_preco_modelos, remover_km_sequencia_falsa,
+                            remover_km_zero_antigos)
 
 MARCAS_POPULARES = [
     "Fiat", "VW", "Volkswagen", "Chevrolet", "Ford",
     "Hyundai", "Renault", "Toyota", "Honda", "Jeep",
 ]
 
-IDS_IGNORAR = [79641, 159336, 794481, 79645, 76207, 76183, 79626, 79521,
-               79214, 79623, 79627, 79497, 79646, 79628, 79630, 71351,
-               64802, 79624, 79629, 79351, 79631, 79659]
+IDS_IGNORAR = [230087, 211356, 62772, 62846,
+               230122, 229373, 93302, 93629, 93658]
 
 FEATURES_NUMERICAS = ["idade_veiculo", "quilometragem"]
 FEATURES_CATEGORICAS = ["marca", "modelo", "combustivel", "cambio", "cor", "tipo_veiculo", "direcao"]
@@ -48,9 +49,12 @@ def preparar():
     print(f"Marcas únicas no banco: {sorted(df['marca'].dropna().unique().tolist())}")
     df = df[df["marca"].isin(MARCAS_POPULARES)]
     print(f"Após filtro de marcas populares: {len(df):,} registros")
+    df = remover_km_zero_antigos(df)
+    df = remover_km_sequencia_falsa(df)
     df["idade_veiculo"] = 2026 - df["ano"]
     df = _filtrar_outliers_km(df)
     print(f"Após filtro de km: {len(df):,} registros")
+    df = filtrar_outliers_preco_modelos(df)
     df = _filtrar_outliers_preco_por_marca(df)
     print(f"Após filtro de preço por marca: {len(df):,} registros")
     df = df.dropna(subset=FEATURES + [TARGET])
