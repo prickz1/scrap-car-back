@@ -108,10 +108,26 @@ Filtros aplicados automaticamente na preparação dos dados (`treino/preparar_da
 | Modelo | Comando | Tempo | R² | MAE |
 |--------|---------|-------|----|-----|
 | Geral (todas as marcas) | `make treinar` | ~110 min | 0.91 | R$ 7.951 |
-| Popular (9 marcas) | `make treinar-popular` | ~28 min | 0.95 | R$ 5.303 |
+| Popular (9 marcas) | `make treinar-popular` | ~84 min | 0.94 | R$ 5.630 |
 
 Geral: treinado em 06/12/2026 com 152.432 registros (121.945 treino / 30.487 teste), RMSE R$ 23.311, `gb_modelo.pkl` com ~416 MB. O tempo depende da máquina e da memória livre.
-Popular: métricas do treino de 19/10/2026, anterior aos filtros atuais — rode `make treinar-popular` para atualizar. Detalhes e importância das features em `comparativo_modelos.txt`.
+Popular: treinado em 07/12/2026 com 121.382 registros (97.105 treino / 24.277 teste), RMSE R$ 8.547, `gb_modelo_popular.pkl` com ~389 MB. Detalhes em `comparativo_modelos.txt`.
+
+Cada modelo é avaliado no seu próprio conjunto de teste (o popular só em marcas populares).
+
+**Feature importance** — peso de cada variável nas decisões do modelo (cada coluna soma ~1):
+
+| Feature | Geral | Popular |
+|---------|-------|---------|
+| idade_veiculo | 0.1914 | 0.5036 |
+| cambio | 0.0530 | 0.2113 |
+| modelo | 0.1568 | 0.0857 |
+| combustivel | 0.2051 | 0.0692 |
+| marca | 0.1600 | 0.0491 |
+| tipo_veiculo | 0.0959 | 0.0379 |
+| quilometragem | 0.1017 | 0.0319 |
+| direcao | 0.0113 | 0.0070 |
+| cor | 0.0247 | 0.0044 |
 
 > Anúncios duplicados (mesmo carro, km, preço e cidade) não são removidos no treino e podem inflar levemente o R².
 
