@@ -1,43 +1,60 @@
 COMPARATIVO DE MODELOS - SCRAP CARROS
 ======================================
-Data: 19/10/2026
+Data: modelo geral 06/12/2026 | modelo popular 19/10/2026 (ainda não retreinado)
 Algoritmo: GradientBoostingRegressor (scikit-learn)
 Configuração: n_estimators=30000, learning_rate=0.01, max_depth=7, random_state=42
 
 
 ------------------------------------------------------------
-MODELO GERAL
+MODELO GERAL  (treinado em 06/12/2026, banco recoletado)
 ------------------------------------------------------------
 Objetivo:    Prever preço de qualquer carro anunciado
 Dataset:     Todos os carros do banco (todas as marcas)
-Registros:   70.720 após filtros
-Treino:      56.576 | Teste: 14.144
-Tempo:       ~35 min
+Registros:   152.432 após filtros (banco com 156.396 anúncios válidos)
+Treino:      121.945 | Teste: 30.487
+Tempo:       110,3 min
+Arquivo:     gb_modelo.pkl ~416 MB
 
-Filtros aplicados:
-  - Remove IDs com dados inconsistentes (22 registros)
+Filtros aplicados (treino/preparar_dados.py):
+  - Ignora anúncios com marca nula ou ERRO
+  - Remove 9 IDs com preço/ano absurdo (IDS_IGNORAR)
+  - km = 0 em carros até o ano 2024: 756 removidos (zero é campo vazio)
+  - km com padrão falso repetido (1111, 1234, 123456...): 195 removidos;
+    o km 99999 foi mantido por decisão manual (41 desses já seriam
+    cortados pelo filtro de outliers de km)
+  - Outliers de preço (IQR por modelo) em Gol (38 removidos, limite
+    R$ 76.500) e Fusca (47 removidos, limite R$ 80.419)
   - Outliers de quilometragem: IQR (Q3 + 1.5 * IQR)
+  - Descarta registros com qualquer campo de entrada vazio
 
 Métricas:
-  MAE:        R$ 8.453
-  RMSE:       R$ 29.983
-  R²:         0.8642
+  MAE:        R$ 7.951
+  RMSE:       R$ 23.311
+  R²:         0.9076
 
 Feature importance:
-  modelo               0.2053
-  quilometragem        0.1624
-  combustivel          0.1448
-  cambio               0.1284
-  marca                0.1151
-  idade_veiculo        0.1032
-  tipo_veiculo         0.0942
-  cor                  0.0419
-  direcao              0.0047
+  combustivel          0.2051
+  idade_veiculo        0.1914
+  marca                0.1600
+  modelo               0.1568
+  quilometragem        0.1017
+  tipo_veiculo         0.0959
+  cambio               0.0530
+  cor                  0.0247
+  direcao              0.0113
+
+Observação: anúncios duplicados (mesmo carro, km, preço e cidade, ~3.500
+linhas) NÃO foram removidos. O mesmo carro pode cair no treino e no teste,
+o que pode inflar levemente o R² e reduzir o MAE.
 
 
 ------------------------------------------------------------
-MODELO POPULAR
+MODELO POPULAR  (treinado em 19/10/2026, banco e filtros anteriores)
 ------------------------------------------------------------
+ATENÇÃO: números abaixo são do treino anterior, feito antes da troca do
+banco e dos filtros atuais. Retreinar (make treinar-popular) para
+atualizar e tornar a comparação equivalente.
+
 Objetivo:    Prever preço de carros das marcas mais vendidas no Brasil
 Marcas:      Fiat, Volkswagen, Chevrolet, Ford, Hyundai, Renault, Toyota, Honda, Jeep
 Dataset:     Subconjunto do banco filtrado por essas marcas
@@ -73,12 +90,15 @@ COMPARATIVO
 
 Métrica        Geral          Popular        Diferença
 -----------    ----------     ----------     ----------
-MAE            R$ 8.453       R$ 5.303       -37,3%
-RMSE           R$ 29.983      R$ 8.360       -72,1%
-R²             0.8642         0.9509         +10,0%
+MAE            R$ 7.951       R$ 5.303       -33,3%
+RMSE           R$ 23.311      R$ 8.360       -64,1%
+R²             0.9076         0.9509         +4,8%
 
-Registros      70.720         58.735         -11.985 (filtro de marcas + preço)
-Tempo treino   ~35 min        ~28 min        -7 min
+Registros      152.432        58.735         -93.697 (filtro de marcas + preço)
+Tempo treino   110,3 min      ~28 min        -82 min
+
+Obs.: o geral é de 06/12/2026 e o popular de 19/10/2026 (outro banco e
+outros filtros). A diferença entre eles não é uma comparação direta.
 
 
 ------------------------------------------------------------
@@ -86,18 +106,22 @@ ANÁLISE
 ------------------------------------------------------------
 
 1. MELHORA NO R²
-   O modelo popular explica 95% da variância dos preços contra 86%
+   O modelo popular explica 95% da variância dos preços contra 91%
    do modelo geral. A especialização no segmento reduz o ruído
    causado por marcas de luxo e exóticos com precificação distinta.
+   (A diferença diminuiu em relação ao treino de 19/10: o geral
+   passou de 86% para 91% com os novos filtros e o banco recoletado.)
 
 2. QUEDA NO RMSE
-   O RMSE caiu de R$ 29.983 para R$ 8.360 (-72%). O modelo geral
+   O RMSE caiu de R$ 23.311 para R$ 8.360 (-64%). O modelo geral
    sofre com outliers de preço (Ferraris, Lamborghinis) que inflam
    o erro quadrático mesmo sendo raros no dataset.
 
 3. MUDANÇA NA FEATURE IMPORTANCE
-   No modelo geral, "modelo" é a feature mais importante (0.2053)
-   pois diferencia carros populares de luxo dentro do mesmo dataset.
+   No modelo geral, "combustivel" é a feature mais importante (0.2051),
+   seguida de "idade_veiculo" (0.1914), "marca" (0.1600) e "modelo"
+   (0.1568): juntas diferenciam carros populares de luxo, elétricos e
+   híbridos dentro do mesmo dataset.
    No modelo popular, "idade_veiculo" assume o primeiro lugar (0.3302)
    pois dentro de marcas populares a depreciação pelo tempo é o
    principal fator de variação de preço.

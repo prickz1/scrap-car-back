@@ -107,8 +107,13 @@ Filtros aplicados automaticamente na preparação dos dados (`treino/preparar_da
 
 | Modelo | Comando | Tempo | R² | MAE |
 |--------|---------|-------|----|-----|
-| Geral (todas as marcas) | `make treinar` | ~35 min | 0.86 | R$ 8.453 |
+| Geral (todas as marcas) | `make treinar` | ~110 min | 0.91 | R$ 7.951 |
 | Popular (9 marcas) | `make treinar-popular` | ~28 min | 0.95 | R$ 5.303 |
+
+Geral: treinado em 06/12/2026 com 152.432 registros (121.945 treino / 30.487 teste), RMSE R$ 23.311, `gb_modelo.pkl` com ~416 MB. O tempo depende da máquina e da memória livre.
+Popular: métricas do treino de 19/10/2026, anterior aos filtros atuais — rode `make treinar-popular` para atualizar. Detalhes e importância das features em `comparativo_modelos.txt`.
+
+> Anúncios duplicados (mesmo carro, km, preço e cidade) não são removidos no treino e podem inflar levemente o R².
 
 ### 5. Reiniciar a API para carregar o modelo
 
